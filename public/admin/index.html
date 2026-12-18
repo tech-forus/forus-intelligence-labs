@@ -144,6 +144,39 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:0;border-color:#5b8def;box
 .on-pill{font-size:11px;font-weight:650;padding:3px 8px;border-radius:999px;border:1px solid}
 .on-pill.on{color:#34d399;border-color:rgba(52,211,153,.4)}.on-pill.off{color:var(--muted);border-color:var(--line)}
 .preview{width:100%;height:520px;border:1px solid var(--line);border-radius:10px;background:#f4f5f7}
+.tab.eml{--acc:#60a5fa}
+button.tag{background:none;font-family:inherit;line-height:inherit;cursor:pointer}
+button.tag:hover{text-decoration:underline}
+.linkb{background:none;border:0;padding:0;color:#93b8fb;cursor:pointer;font:inherit;text-decoration:underline}
+.tag.ok{color:#34d399;border-color:rgba(52,211,153,.35)}
+.tag.bad{color:#fca5a5;border-color:rgba(248,113,113,.4)}
+.st.assignment-submitted{color:#34d399;border-color:rgba(52,211,153,.35)}
+.rem{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;border:1px solid var(--line-soft);background:var(--bg-2);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:13.5px}
+.rem form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rem input[type=number]{width:64px;padding:6px 8px;min-height:34px}
+.rem .b{min-height:34px;padding:6px 11px;font-size:12.5px}
+.trk{border:1px solid var(--line-soft);background:var(--bg-2);border-radius:14px;padding:6px 16px}
+.trk-item{border-top:1px solid var(--line-soft)}
+.trk-item:first-child{border-top:0}
+.trk-row{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(330px,2fr) 150px 370px;gap:16px;align-items:center;padding:12px 0}
+.trk-row .nm{background:none;border:0;padding:0;text-align:left;cursor:pointer;font-weight:650;font-size:14px;color:var(--text)}
+.trk-row .nm:hover{text-decoration:underline}
+.trk .sub{font-size:12px;color:var(--muted)}
+.trk-row .acts{justify-content:flex-end;gap:8px}
+.trk-row .b{min-height:34px;padding:6px 11px;font-size:12.5px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0;list-style:none}
+.steps li{position:relative;padding-top:16px;font-size:12px;color:var(--faint)}
+.steps li::before{content:"";position:absolute;top:2px;left:0;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg-2);z-index:1}
+.steps li::after{content:"";position:absolute;top:6.5px;left:11px;right:2px;height:1.5px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps li.on{color:var(--text-2)}.steps li.on::before{background:#34d399;border-color:#34d399}
+.steps li.bad{color:#fca5a5}.steps li.bad::before{background:#f87171;border-color:#f87171}
+.steps small{display:block;font-size:11px;color:var(--muted)}
+.mails{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;padding:2px 0 16px}
+.mail1{border:1px solid var(--line-soft);background:var(--surface);border-radius:10px;padding:12px 14px}
+.mail1 h4{margin:0 0 8px;font-size:13.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mail1 .kv{grid-template-columns:110px 1fr;font-size:12.5px;gap:5px 10px;margin:0}
+@media(max-width:1000px){.trk-row{grid-template-columns:1fr auto}.trk-row .steps,.trk-row .acts{grid-column:1/-1;justify-content:flex-start}}
 @media(max-width:900px){.asg-grid{grid-template-columns:1fr}}
 @media(max-width:1000px){
   .filters{grid-template-columns:1fr 1fr 1fr}
@@ -195,9 +228,11 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:0;border-color:#5b8def;box
       <button class="tab all" role="tab" data-view="all"><b>All applications</b><span>Newest first &middot; <em id="n-all">0</em></span></button>
       <button class="tab rej" role="tab" data-view="rejections"><b>Rejections</b><span>Discarded, with reasons &middot; <em id="n-rej">0</em></span></button>
       <button class="tab asg" role="tab" data-view="assignments"><b>Assignments</b><span>Take-home tasks &middot; <em id="n-asg">0</em> sent</span></button>
+      <button class="tab eml" role="tab" data-view="emails"><b>Emails sent</b><span>Delivered, opened &middot; <em id="n-eml">0</em></span></button>
     </div>
 
     <div class="banner" id="mailBanner" hidden></div>
+    <div class="banner" id="trackBanner" hidden></div>
     <div class="filters" id="filters">
       <label>Search<input class="t" id="q" type="search" placeholder="Name, email, college, skill, resume text&hellip;" /></label>
       <label>Branch<select class="t" id="fBranch"><option value="">Any</option><option>CSE</option><option>IT</option><option>EEE</option><option>ECE</option><option>Other</option></select></label>
@@ -226,8 +261,8 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:0;border-color:#5b8def;box
     forusbiz: { label: 'ForusBiz', cls: 'fb' },
     hardware: { label: 'Hardware', cls: 'hw' }
   };
-  var state = { apps: [], rejections: [], statuses: [], bar: null, delayHours: 24, emailReady: true, view: 'freightcompare', tags: {}, open: null, full: {}, asg: {}, submitTo: '' };
-  var KIND = { discard: 'Discard', regret: 'Email', closing: 'Email', assignment: 'Assignment' };
+  var state = { apps: [], rejections: [], statuses: [], bar: null, delayHours: 24, emailReady: true, view: 'freightcompare', tags: {}, open: null, full: {}, asg: {}, submitTo: '', track: {}, mailOpen: {}, mailFilter: 'all' };
+  var KIND = { discard: 'Discard', regret: 'Email', closing: 'Email', assignment: 'Assignment', followup: 'Follow-up' };
   function kindLabel(k) { return KIND[k] || 'Email'; }
 
   // ---- token (session only; private windows may block storage)
@@ -287,6 +322,7 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:0;border-color:#5b8def;box
     $('list').innerHTML = '<div class="empty">Loading applications&hellip;</div>';
     return api('/applications').then(function (j) {
       state.apps = j.applications || [];
+      state.track = j.tracking || {};
       state.statuses = j.statuses || [];
       state.bar = j.bar; state.delayHours = j.delayHours; state.emailReady = j.emailReady;
       var mb = $('mailBanner');
@@ -300,7 +336,7 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:0;border-color:#5b8def;box
         api('/rejections').then(function (r) { state.rejections = r.rejections || []; }),
         api('/assignments').then(function (r) { state.asg = r.roles || {}; state.submitTo = r.submitTo || ''; })
       ]);
-    }).then(function () { render(); }).catch(function (x) {
+    }).then(function () { render(); if (state.view === 'emails') syncMail(); }).catch(function (x) {
       if (x.message !== 'signed out') $('list').innerHTML = '<div class="empty">Could not load: ' + esc(x.message) + '</div>';
     });
   }
@@ -377,9 +413,12 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:0;border-color:#5b8def;box
     $('n-all').textContent = state.apps.length;
     $('n-rej').textContent = state.rejections.length;
     $('n-asg').textContent = state.apps.filter(function (a) { return a.assignment && a.assignment.status === 'sent'; }).length;
-    var isRej = v === 'rejections' || v === 'assignments';
+    $('n-eml').textContent = mailPeople().length;
+    var isRej = v === 'rejections' || v === 'assignments' || v === 'emails';
+    if (v !== 'emails') $('trackBanner').hidden = true;
     $('filters').hidden = isRej; $('tagbar').hidden = isRej;
     if (v === 'assignments') return renderAssignments();
+    if (v === 'emails') return renderEmails();
     if (isRej) return renderRejections();
     $('total').textContent = state.apps.length + ' total';
 
@@ -397,8 +436,8 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:0;border-color:#5b8def;box
       var ac = a.screening && a.screening.academics;
       if (ac) tags = '<span class="acad ' + (ac.passes ? 'ok' : 'no') + '" title="10th / 12th / CGPA vs the bar">Academics ' + ac.met + '/3</span>' + tags;
       if (a.pending) tags += '<span class="pend">' + kindLabel(a.pending.kind) + ' ' + dueIn(a.pending.dueAt) + '</span>';
-      else if (a.assignment && a.assignment.status === 'sent') tags += '<span class="tag warn">Assignment sent</span>';
-      else if (a.mail && a.mail.status === 'sent') tags += '<span class="tag">Emailed</span>';
+      else if (a.assignment && a.assignment.status === 'sent') tags += mailLink(a.id, 'tag warn', 'Assignment sent');
+      else if (a.mail && a.mail.status === 'sent') tags += mailLink(a.id, 'tag', 'Emailed');
       return '<div class="row" tabindex="0" data-id="' + esc(a.id) + '">' +
         '<div class="score ' + scoreCls(s) + '" title="' + esc(trackName ? 'Best fit: ' + trackName : 'Fit score') + '">' + s + '</div>' +
         '<div class="who"><b>' + (a.starred ? '<span class="star">&#9733;</span> ' : '') + esc(a.fullName) + '</b><span>' + esc(a.roleTitle) + (trackName ? ' &middot; best for ' + esc(trackName) : '') + '</span></div>' +
@@ -428,7 +467,7 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:0;border-color:#5b8def;box
         '<p class="meta" style="margin:0 0 8px">' + esc(marks) + ' &middot; fit FC ' + esc(r.scores && r.scores.freightcompare) + ' / FB ' + esc(r.scores && r.scores.forusbiz) + ' / HW ' + esc(r.scores && r.scores.hardware) + '</p>' +
         '<b style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Why rejected</b>' +
         '<ul class="reasons">' + (r.reasons || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-        '<div class="acts"><span class="meta">Closing email: ' + esc(em.status || 'queued') + (em.note ? ' (' + esc(em.note) + ')' : '') + '</span>' +
+        '<div class="acts"><span class="meta">Closing email: ' + esc(em.status || 'queued') + (em.note ? ' (' + esc(em.note) + ')' : '') + (em.status === 'sent' ? ' &middot; ' + mailLink(r.id, 'linkb', 'View email status') : '') + '</span>' +
         '<button class="b danger" type="button" data-delrej="' + esc(r.id) + '" style="margin-left:auto">Delete record</button></div></div>';
     }).join('');
   }
@@ -524,13 +563,198 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:0;border-color:#5b8def;box
     var t = e.target.closest('.tab'); if (!t) return;
     state.view = t.getAttribute('data-view');
     render();
+    if (state.view === 'emails') syncMail();
   });
   ['q', 'fBranch', 'fExp', 'fScore', 'fStatus', 'fElig', 'fStar', 'fAcad'].forEach(function (id) {
     $(id).addEventListener(id === 'q' ? 'input' : 'change', render);
   });
-  $('list').addEventListener('click', function (e) { var r = e.target.closest('.row'); if (r) openPanel(r.getAttribute('data-id')); });
+  $('list').addEventListener('click', function (e) { if (e.target.closest('[data-act]')) return; var r = e.target.closest('.row'); if (r) openPanel(r.getAttribute('data-id')); });
   $('list').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { var r = e.target.closest('.row'); if (r) openPanel(r.getAttribute('data-id')); }
+    if (e.key === 'Enter' && !e.target.closest('[data-act]')) { var r = e.target.closest('.row'); if (r) openPanel(r.getAttribute('data-id')); }
+  });
+
+  // ---- emails sent: what happened to every email (read from Brevo)
+  var OPEN_HINT = 'Opens are a guide: some mail apps block tracking or load images on their own.';
+  var MAIL_FILTERS = { all: 'All', unopened: 'Not opened', opened: 'Opened', problem: 'Problems', overdue: 'Overdue', submitted: 'Submitted' };
+  function mailLink(id, cls, text) {
+    return '<button type="button" class="' + cls + '" data-act="emails" data-id="' + esc(id) + '" title="See delivered / opened status">' + text + '</button>';
+  }
+  function trackOf(m) { return (m && m.messageId && state.track[String(m.messageId).replace(/^<|>$/g, '')]) || {}; }
+  function fmtWhen(iso) {
+    return iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+  }
+  function istDay(d) { return new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); }
+  // whole days until the deadline in India; negative once it has passed
+  function daysLeft(iso) { return Math.round((Date.parse(istDay(iso)) - Date.parse(istDay(Date.now()))) / 86400000); }
+  function hasAsg(a) { return Boolean(a.assignment && a.assignment.status === 'sent'); }
+  function waiting(a) { return a.status === 'assignment-sent' && hasAsg(a); }
+  function bad(m) { var s = trackOf(m).state; return s === 'failed' || s === 'spam'; }
+  function cap(s) { return String(s || '').replace(/^./, function (c) { return c.toUpperCase(); }); }
+
+  /** Every email we sent this person, oldest first. */
+  function mailsOf(a) {
+    var out = [], add = function (label, m, at, main) { out.push({ label: label, m: m, at: at, to: m.to || a.email, manual: m.manual, main: main }); };
+    var as = a.assignment || {}, f = a.followup || {};
+    (as.previous || []).forEach(function (m) { add('Assignment (earlier copy)', m, m.sentAt); });
+    if (hasAsg(a)) add('Assignment', as, as.sentAt, true);
+    (f.previous || []).forEach(function (m) { add('Follow-up', m, m.sentAt); });
+    if (f.sentAt) add('Follow-up', f, f.sentAt);
+    if (a.mail && a.mail.status === 'sent') add(a.mail.kind === 'closing' ? 'Closing email' : 'Kept-on-file email', a.mail, a.mail.at, !hasAsg(a));
+    return out.sort(function (x, y) { return String(x.at).localeCompare(String(y.at)); });
+  }
+  function mailPeople() {
+    return state.apps.concat(state.rejections).filter(function (a) { return mailsOf(a).length; });
+  }
+  function mainMail(a) { var l = mailsOf(a); return (l.find(function (x) { return x.main; }) || l[l.length - 1]).m; }
+  function mailMatch(a, f) {
+    var s = trackOf(mainMail(a)).state;
+    return f === 'all' || (f === 'opened' && s === 'opened') || (f === 'unopened' && s !== 'opened' && !bad(mainMail(a))) ||
+      (f === 'problem' && mailsOf(a).some(function (x) { return bad(x.m); })) ||
+      (f === 'overdue' && waiting(a) && daysLeft(a.assignment.deadline) < 0) || (f === 'submitted' && a.status === 'assignment-submitted');
+  }
+  function stateTag(m) {
+    var t = trackOf(m), s = t.state || 'sent';
+    return '<span class="tag ' + ({ opened: 'ok', delivered: 'ok', failed: 'bad', spam: 'bad' }[s] || 'warn') + '">' +
+      ({ opened: 'Opened', delivered: 'Delivered', spam: 'Marked as spam', delayed: 'Delayed' }[s] || (s === 'failed' ? esc(cap(t.failure || 'failed')) : 'Sent')) + '</span>';
+  }
+  function mailDetail(x) {
+    var t = trackOf(x.m), s = t.state || 'sent';
+    var opened = t.openedAt ? fmtWhen(t.openedAt) + (t.opens > 1 ? ', ' + t.opens + ' times, last ' + fmtWhen(t.lastOpenAt) : '')
+      : t.clickedAt ? 'Link clicked' : t.proxyAt ? 'Not sure: their mail app loaded it ' + fmtWhen(t.proxyAt) : s === 'failed' ? '' : 'Not yet';
+    return '<div class="mail1"><h4>' + x.label + stateTag(x.m) + '</h4><dl class="kv">' +
+      kv('To', esc(x.to)) + kv('Sent', fmtWhen(x.at) + (x.manual ? ' by hand' : '')) +
+      kv('Delivered', fmtWhen(t.deliveredAt) || (s === 'delayed' ? 'Delayed by their mail server, still being retried' : s === 'failed' ? 'No' : s === 'opened' ? 'Yes' : 'No report yet')) +
+      kv('Opened', opened) + kv('Link clicked', fmtWhen(t.clickedAt)) +
+      (t.failedAt ? kv(s === 'failed' ? 'Failed' : 'Earlier failure', esc(cap(t.failure)) + ' ' + fmtWhen(t.failedAt)) + kv('Reason', esc(t.reason)) : '') +
+      kv('Marked as spam', fmtWhen(t.spamAt)) + '</dl></div>';
+  }
+  function dueCell(a) {
+    if (!hasAsg(a)) return '<span class="tag">No reply needed</span>';
+    var d = daysLeft(a.assignment.deadline);
+    return (a.status === 'assignment-submitted' ? '<span class="tag ok">Submitted</span>'
+      : !waiting(a) ? '<span class="tag">' + esc(a.status) + '</span>'
+      : d < 0 ? '<span class="tag bad">Overdue ' + -d + 'd</span>'
+      : '<span class="tag' + (d <= 3 ? ' warn' : '') + '">' + (d ? d + (d === 1 ? ' day left' : ' days left') : 'Due today') + '</span>') +
+      '<div class="sub" style="margin-top:4px">due ' + esc(a.assignment.deadlineLabel || fmtDate(a.assignment.deadline)) + '</div>';
+  }
+  function mailButtons(a) {
+    var btn = function (act, label) { return '<button class="b" type="button" data-act="' + act + '" data-id="' + esc(a.id) + '">' + label + '</button>'; };
+    var f = a.followup, out = '';
+    if (waiting(a)) {
+      if (trackOf(a.assignment).state === 'failed') out += btn('resend', 'Fix email &amp; resend');
+      else if (!a.pending && !bad(a.assignment) && !(f && f.sentAt && Date.now() - Date.parse(f.sentAt) < 86400000)) out += btn('followup', f && f.sentAt ? 'Follow up again' : 'Follow up');
+      out += btn('submitted', 'Mark submitted');
+    }
+    return out + btn('details', state.mailOpen[a.id] ? 'Hide' : 'Details');
+  }
+  function mailRow(a) {
+    var m = mainMail(a), t = trackOf(m), s = t.state || 'sent', f = a.followup;
+    var li = function (cls, name, when, tip) {
+      return '<li class="' + cls + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + name + '<small>' + (when || '&mdash;') + '</small></li>';
+    };
+    var fs = trackOf(f).state, fWord = { opened: 'opened', delivered: 'delivered', failed: 'failed', spam: 'marked spam' }[fs] || 'sent';
+    var fNone = a.pending && a.pending.kind === 'followup' ? 'Follow-up queued' : f && f.status === 'cancelled' ? 'Follow-up cancelled' : f && f.status === 'failed' ? 'Follow-up failed' : 'Follow-up';
+    var isApp = state.apps.indexOf(a) !== -1;
+    return '<div class="trk-item" data-mail="' + esc(a.id) + '"><div class="trk-row"><div>' +
+        (isApp ? '<button class="nm" type="button" data-act="open" data-id="' + esc(a.id) + '">' + esc(a.fullName) + '</button>' : '<b>' + esc(a.fullName) + '</b>') +
+        '<div class="sub">' + esc(a.roleTitle) + (hasAsg(a) ? '' : ' &middot; ' + (isApp ? 'kept on file' : 'rejected')) + '</div></div>' +
+      '<ul class="steps">' + li('on', 'Sent', fmtWhen(m.sentAt || m.at)) +
+        (s === 'failed' ? li('bad', esc(cap(t.failure || 'failed')), fmtWhen(t.failedAt), t.reason)
+          : li(t.deliveredAt || t.proxyAt || s === 'opened' ? 'on' : '', s === 'delayed' ? 'Delayed' : 'Delivered', fmtWhen(t.deliveredAt || t.proxyAt))) +
+        (s === 'spam' ? li('bad', 'Marked spam', fmtWhen(t.spamAt))
+          : li(s === 'opened' ? 'on' : '', 'Opened' + (t.opens > 1 ? ' &times;' + t.opens : ''), fmtWhen(t.openedAt || t.clickedAt), OPEN_HINT)) +
+        (!hasAsg(a) ? '' : f && f.sentAt ? li(bad(f) ? 'bad' : 'on', 'Follow-up ' + fWord, fmtWhen(f.sentAt)) : li('', fNone, '', f && f.note)) +
+      '</ul><div>' + dueCell(a) + '</div><div class="acts">' + mailButtons(a) + '</div></div>' +
+      (state.mailOpen[a.id] ? '<div class="mails">' + mailsOf(a).map(mailDetail).join('') + '</div>' : '') + '</div>';
+  }
+  function drawMailList() {
+    var box = $('mailList'); if (!box) return;
+    var all = mailPeople();
+    var rank = function (a) { // what needs a person first
+      return bad(mainMail(a)) ? -9999 : waiting(a) ? daysLeft(a.assignment.deadline) : hasAsg(a) ? 9998 : 9999;
+    };
+    var rows = all.filter(function (a) { return mailMatch(a, state.mailFilter); }).sort(function (x, y) { return rank(x) - rank(y); });
+    $('n-eml').textContent = all.length;
+    box.innerHTML = '<div class="tagbar">' + Object.keys(MAIL_FILTERS).map(function (k) {
+        return '<button type="button" data-mailf="' + k + '" aria-pressed="' + (state.mailFilter === k) + '">' + MAIL_FILTERS[k] + ' &middot; ' + all.filter(function (a) { return mailMatch(a, k); }).length + '</button>';
+      }).join('') + '</div>' +
+      (rows.length ? '<div class="trk">' + rows.map(mailRow).join('') + '</div>' : '<div class="empty">' + (all.length ? 'Nobody here.' : 'No emails sent yet.') + '</div>');
+  }
+  function renderEmails() {
+    $('count').textContent = 'Every email sent to applicants and what happened to it. "Delivered" can still mean their spam folder. ' + OPEN_HINT;
+    $('list').innerHTML = '<div class="rem"><b>Automatic reminder</b>' + Object.keys(state.asg).map(function (role) {
+        var c = state.asg[role];
+        return '<form data-rem="' + esc(role) + '"><label class="switch"><input type="checkbox" name="on"' + (c.followUp ? ' checked' : '') + ' /> ' + esc(c.roleTitle) + '</label>' +
+          '<input class="t" type="number" name="days" min="1" max="30" value="' + esc(c.followUpDaysBefore) + '" aria-label="Days before the deadline" /><span class="meta">days before deadline</span>' +
+          '<button class="b" type="submit">Save</button><button class="b" type="button" data-remprev="' + esc(role) + '">Preview</button><span class="meta" data-remmsg></span></form>';
+      }).join('') + '<span class="sub" style="flex-basis:100%;color:var(--muted);font-size:12px">Sent once, 10 am to 7 pm, only to people not marked submitted. Submissions come by email, so mark them here first.</span></div>' +
+      '<div id="remPrev"></div><div id="mailList"></div>';
+    drawMailList();
+  }
+  function syncMail() {
+    var bn = $('trackBanner');
+    var show = function (why) {
+      bn.hidden = !why || state.view !== 'emails';
+      bn.textContent = why ? 'Could not refresh email status (' + why + '). What you see may be out of date.' : '';
+    };
+    api('/sync-mail', { method: 'POST' }).then(function (j) {
+      state.track = j.tracking || {};
+      show(j.error); drawMailList();
+    }).catch(function (x) { if (x.message !== 'signed out') show(x.message); });
+  }
+  $('list').addEventListener('submit', function (e) {
+    var f = e.target.closest('[data-rem]'); if (!f) return;
+    e.preventDefault();
+    var role = f.getAttribute('data-rem'), msg = f.querySelector('[data-remmsg]');
+    msg.textContent = 'Saving…';
+    api('/assignments/' + role, { method: 'PUT', body: JSON.stringify({ followUp: f.elements.namedItem('on').checked, followUpDaysBefore: f.elements.namedItem('days').value }) })
+      .then(function (j) { Object.assign(state.asg[role], j.settings); msg.textContent = j.settings.followUp ? 'Saved, reminders on' : 'Saved, reminders off'; })
+      .catch(function (x) { msg.textContent = x.message; });
+  });
+  document.addEventListener('click', function (e) {
+    var fl = e.target.closest('[data-mailf]'), pv = e.target.closest('[data-remprev]'), b = e.target.closest('[data-act]');
+    if (fl) { state.mailFilter = fl.getAttribute('data-mailf'); return drawMailList(); }
+    if (pv) {
+      var box = $('remPrev'), role = pv.getAttribute('data-remprev'), same = box.getAttribute('data-role') === role;
+      box.innerHTML = ''; box.removeAttribute('data-role');
+      if (same) return;
+      return api('/assignments/' + role + '/preview').then(function (j) {
+        box.setAttribute('data-role', role);
+        box.innerHTML = '<p class="meta" style="margin:0 0 6px">Subject: <b>' + esc(j.followup.subject) + '</b> (sample name)</p><iframe class="preview" sandbox title="Follow-up preview" style="margin-bottom:14px"></iframe>';
+        box.querySelector('iframe').srcdoc = j.followup.html;
+      }).catch(function (x) { box.textContent = x.message; });
+    }
+    if (!b) return;
+    var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    if (act === 'emails') { // from any list, panel or rejection card
+      if (state.open) closePanel();
+      state.view = 'emails'; state.mailFilter = 'all'; state.mailOpen = {}; state.mailOpen[id] = true;
+      render(); syncMail();
+      var el = document.querySelector('[data-mail="' + id + '"]'); if (el) el.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (act === 'details') { state.mailOpen[id] = !state.mailOpen[id]; return drawMailList(); }
+    if (act === 'open') return openPanel(id);
+    var a = state.apps.find(function (x) { return x.id === id; }); if (!a) return;
+    var path = '/applications/' + encodeURIComponent(id), opts = { method: 'POST' };
+    if (act === 'followup') {
+      var when = a.followup && a.followup.sentAt ? ' They were last reminded on ' + fmtWhen(a.followup.sentAt) + '.' : '';
+      if (!confirm('Send ' + a.fullName + ' (' + a.email + ') a reminder with the assignment attached?' + when)) return;
+      path += '/send-followup';
+    } else if (act === 'resend') {
+      var email = prompt('The assignment did not reach ' + a.email + '. Correct the address, then OK to send it again with a new deadline.', a.email);
+      if (!email) return;
+      path += '/send-assignment'; opts.body = JSON.stringify({ resend: true, email: email });
+    } else if (act === 'submitted') { opts = { method: 'PATCH', body: JSON.stringify({ status: 'assignment-submitted' }) }; }
+    else return;
+    b.disabled = true;
+    api(path, opts).then(function (j) {
+      var i = state.apps.findIndex(function (x) { return x.id === id; });
+      if (i !== -1 && j.application) state.apps[i] = j.application;
+      drawMailList();
+      var r = j.result;
+      if (r && !r.sent) alert('Not sent yet' + (r.capped ? ': the email limit for now is reached. It stays queued.' : r.failed ? ': the email service refused it. It will be retried hourly.' : r.waiting ? ': email is not set up.' : '.'));
+    }).catch(function (x) { b.disabled = false; if (x.message !== 'signed out') alert(x.message); });
   });
 
   // ---- detail
@@ -625,6 +849,7 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:0;border-color:#5b8def;box
     if ($('pRunNow')) $('pRunNow').addEventListener('click', function () {
       var what = a.pending.kind === 'discard' ? 'discard this application now (resume deleted) and send the closing email'
         : a.pending.kind === 'assignment' ? 'send the assignment PDF to ' + a.email + ' now'
+        : a.pending.kind === 'followup' ? 'send the follow-up to ' + a.email + ' now'
         : 'send the "kept on file" email now';
       if (!confirm('This will ' + what + '. Continue?')) return;
       api('/applications/' + encodeURIComponent(a.id) + '/run-action', { method: 'POST' }).then(function (j) {
@@ -661,10 +886,10 @@ input.t:focus,select.t:focus,textarea.t:focus{outline:0;border-color:#5b8def;box
       '<button class="b" type="button" id="pRunNow">' + (a.pending.kind === 'assignment' ? 'Send now' : 'Do it now') + '</button></div>' : '';
     var cfg = state.asg[a.role], as = a.assignment;
     var asg = as && as.status === 'sent'
-      ? '<p class="meta" style="margin:10px 0 0;color:#fde68a">Assignment sent ' + fmtDate(as.sentAt) + ' &middot; deadline ' + esc(as.deadlineLabel || fmtDate(as.deadline)) + (as.manual ? ' &middot; sent by hand' : '') + '</p>'
+      ? '<p class="meta" style="margin:10px 0 0;color:#fde68a">Assignment sent ' + fmtDate(as.sentAt) + ' &middot; deadline ' + esc(as.deadlineLabel || fmtDate(as.deadline)) + (as.manual ? ' &middot; sent by hand' : '') + ' &middot; ' + mailLink(a.id, 'linkb', 'View email status') + '</p>'
       : (as ? '<p class="meta" style="margin:10px 0 0">Assignment: ' + esc(as.status) + (as.note ? ' (' + esc(as.note) + ')' : '') + '</p>' : '') +
         (cfg && cfg.file && !(a.pending && a.pending.kind === 'assignment') ? '<div class="acts" style="margin-top:10px"><button class="b" type="button" id="pSendAsg">Send assignment</button></div>' : '');
-    var em = a.mail ? '<p class="meta" style="margin:10px 0 0">Email: ' + esc(a.mail.status) + (a.mail.note ? ' (' + esc(a.mail.note) + ')' : '') + ' &middot; ' + fmtDate(a.mail.at) + '</p>' : '';
+    var em = a.mail ? '<p class="meta" style="margin:10px 0 0">Email: ' + esc(a.mail.status) + (a.mail.note ? ' (' + esc(a.mail.note) + ')' : '') + ' &middot; ' + fmtDate(a.mail.at) + (a.mail.status === 'sent' ? ' &middot; ' + mailLink(a.id, 'linkb', 'View email status') : '') + '</p>' : '';
     var ov = sc.overridden ? '<p class="meta" style="margin:10px 0 0">Automatic action cancelled by admin on ' + fmtDate(sc.overridden) + '.</p>' : '';
     return '<div class="card"><h3>Screening</h3><div class="checks3">' + boxes + '</div>' +
       '<p style="margin:0 0 10px;font-size:14px">' + esc(verdict) + '</p>' +

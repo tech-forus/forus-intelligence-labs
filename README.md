@@ -67,6 +67,12 @@ All rules live in `lib/careers/policy.mjs`:
   `CAREERS_FROM_EMAIL` in wrangler.toml to a sender verified in that account. Until both are
   set, emails wait in the queue (discards still happen). Caps: 10 per run, 40 per day.
 
+**Email tracking and follow-ups** (`lib/careers/tracking.mjs`): hourly, and whenever that view is opened,
+the Worker reads Brevo's event report and stores delivered/opened/bounced per message in KV key
+`mailtrack`. /admin -> **Emails sent** shows it. Opens are a guide only (mail apps may block or preload images). Each role can send one
+automatic reminder N days before the deadline (off by default) while the status is still
+`assignment-sent`; **Mark submitted** stops it. Submissions arrive by email, so they are marked by hand.
+
 **Take-home assignments** (`lib/careers/assignment.mjs`, /admin -> Assignments): one PDF and
 email text per role, stored only in KV (`assignment/<role>`, `assignment-file/<role>`), never in
 this public repo. With auto-send on, every new applicant who meets the academic bar (**keep**)
